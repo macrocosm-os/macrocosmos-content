@@ -8,6 +8,12 @@ The NIST Assembly competition asks miners to drive a **parallel 2-finger gripper
 
 Since v0.8 ("Assembly IV"), every episode is a freshly generated blueprint of up to 20 steps of seven kinds, linked by random precedence and arriving in waves. **Every step weighs the same**, and a step only counts if its end state is still physically there after a small kick at the end of the episode. Small partial credit for real physical progress keeps a gradient. An evaluation's cost is bounded by the simulation horizon only, so the same policy and seed always score the same, however busy the machine is.
 
+**v0.8.5 (live from round 47, 1 December 2026; not breaking)**
+
+* **Rework pegs start above the wrong hole.** They used to start 5 mm inside it, and a wrong hole smaller than the peg, or a different shape, could make it impossible to pull out. Policies may score slightly higher on rework steps: the author's privileged reference rose from about 0.157 to 0.173.
+* **Fewer spurious worker failures.** The referee no longer fails a worker that is mid-reply while it is busy decoding another worker's results.
+* Everything else is unchanged: the 320-float observation, actions, weights, task rules and the 920-step horizon. Current policies stay valid, and the incumbent is re-scored as usual.
+
 **What changed in v0.8 (Assembly IV, breaking)**
 
 v0.8.0 – v0.8.3 were released but never went live. v0.8.4 replaces them, so this list is relative to v0.7.5.
@@ -40,7 +46,7 @@ Every kind weighs the same.
 | `collar` | Drop a ring over a peg that is already seated, so it rests on the slot block. |
 | `twist` | Turn a seated round peg 1.2 – 2.0 rad in a given direction. |
 | `screw` | A twist that only counts while the gripper presses down on the peg; done at 80% of a target of 0.30 – 0.55 rad. |
-| `rework` | A peg starts seated 5.0 mm deep in the wrong empty slot. Pull it out, then seat it in its own hole. |
+| `rework` | A peg starts resting over the wrong empty slot, just above the block. Clear it (move its centre more than max(12 mm, 2.5 × that hole's outer radius) away, or lift its bottom more than 12 mm above the block), then seat it in its own hole. |
 | `stack` | A ring that must end up on the top of a seated peg, not on the block. Bring the ring, still gripped, to within 3.0 mm sideways of the hole centre and 2.8 mm of the peg top for at least 2 control steps. Then release it (open the jaws or lift clear) and let it stay there for 5 more steps. |
 | `key` | Seat the peg, press-probe it and arm it, then hold the hand (wrist) yaw inside a hidden window (tolerance 0.035 – 0.055 rad) for 4 control steps without touching the peg. The window can move mid-episode. The full rule is under Scoring. |
 
@@ -79,7 +85,7 @@ A key never shares a peg with a twist, screw or rework. 40% of key pegs also get
 
 **Start States**
 
-No peg starts in the gripper, beside its hole or in its own hole: every free peg starts `loose`, `lying` or in the `tray` (former grasped and near-hole starts are redrawn: 68% loose, 24% lying, 8% tray). Pegs in a later wave arrive as `loose` or `lying` at a free spot. Rework pegs start seated in a wrong empty slot. Collars and stack rings start lying flat on the board, away from the holes.
+No peg starts in the gripper, beside its hole or in its own hole: every free peg starts `loose`, `lying` or in the `tray` (former grasped and near-hole starts are redrawn: 68% loose, 24% lying, 8% tray). Pegs in a later wave arrive as `loose` or `lying` at a free spot. Rework pegs start resting over a wrong empty slot, just above the block. Collars and stack rings start lying flat on the board, away from the holes.
 
 | Start type | Peg begins |
 | --- | --- |
@@ -206,7 +212,7 @@ Milestones only count for an unfinished step whose prerequisites are all done, a
 | a CEM-tuned controller | about 0.013 |
 | the author's assisted privileged reference (reads true state and uses simulator assists, so no policy can reach it) | about 0.15 (0.149 – 0.163 on three seeds) |
 
-These are the author's measurements on public seeds 7, 19 and 31 (64 episodes each) with the v0.8.2 scorer. v0.8.3 and v0.8.4 change only failure handling, one stack-carrier edge case and the removal of the key detent, which shifts each seed's event draws. Our preview of the released v0.8.4 images: zero and random 320-wide policies score exactly 0, repeat runs give byte-identical records, and 64 episodes take about 5 – 6 minutes.
+These are the author's measurements on public seeds 7, 19 and 31 (64 episodes each) with the v0.8.2 scorer. v0.8.3 and v0.8.4 change only failure handling, one stack-carrier edge case and the removal of the key detent, which shifts each seed's event draws. Our preview of the released v0.8.4 images: zero and random 320-wide policies score exactly 0, repeat runs give byte-identical records, and 64 episodes take about 5 – 6 minutes. On our v0.8.5 preview, two revealed top policies from rounds 43 and 45 scored 0.146 and 0.156, zero still scores exactly 0, and real policies take about 8 minutes for 64 episodes.
 
 A perfect 1.0 needs every step done early, in order, precisely and stably, and is not reachable in practice.
 
