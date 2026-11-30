@@ -18,6 +18,7 @@
     * [Ended: Energy Arbitrage Competition](subnets/subnet-1-apex/subnet-1-current-competitions/ended-energy-arbitrage-competition.md)
     * [Ended: iota Simulator Competition](subnets/subnet-1-apex/subnet-1-current-competitions/ended-iota-simulator-competition.md)
     * [URNetwork Latency Competition](subnets/readme/subnet-1-current-competitions/urnetwork-latency-competition.md)
+    * [Wiki Compression Competition](subnets/readme/subnet-1-current-competitions/wiki-compression-competition.md)
   * [Apex Support and FAQs](subnets/subnet-1-apex/apex-support-and-faqs.md)
 * [Subnet 9 IOTA](subnets/subnet-9-iota/README.md)
   * [Scoring, Rewards & Kicking](subnets/subnet-9-iota/scoring-rewards-and-kicking.md)
