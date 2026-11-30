@@ -100,7 +100,7 @@ raw_score = 0 if any chunk is not restored exactly, if the streams are not small
 * One self-contained file: model-local functions and external data files are not accepted. `torch.onnx.export(..., dynamo=True)` writes the weights to a separate `.data` file unless you pass `external_data=False`.
 * Maximum size **32 MB**. The architecture is not constrained beyond the model rules.
 * Submission fee: **$20.00 USD**.
-* Default round length: **2 days**. Submissions are revealed **1 day** after evaluation.
+* Default round length: **2 days**. Submissions are revealed 2 **days** after evaluation.
 * The submission rate limit is **4 submissions per hotkey within 24 hours**, across all competitions.
 * After each round, every evaluation exposes:
   * the result metadata: compression ratio, bits per byte, chunks restored exactly, the ratio per compressibility band, and the status and latency of each call;
