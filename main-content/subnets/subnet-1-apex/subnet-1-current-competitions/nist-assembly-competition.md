@@ -8,6 +8,12 @@ The NIST Assembly competition asks miners to drive a **parallel 2-finger gripper
 
 Since v0.8 ("Assembly IV"), every episode is a freshly generated blueprint of up to 20 steps of seven kinds, linked by random precedence and arriving in waves. **Every step weighs the same**, and a step only counts if its end state is still physically there after a small kick at the end of the episode. Small partial credit for real physical progress keeps a gradient. An evaluation's cost is bounded by the simulation horizon only, so the same policy and seed always score the same, however busy the machine is.
 
+**v0.8.7 (live from round 49, 3 December 2026; not breaking)**
+
+* **Rework lift is measured from the block top.** A rework peg's lift milestone used to count from a temporary reset height about 5 mm above the block. It now counts from the block top, where the peg actually rests.
+* **No worker failures while a reply is still arriving.** If a worker is still sending when its stall deadline expires, it is no longer failed.
+* Observations are bit-identical to v0.8.5 (v0.8.6, which rounded the echoed last action, was withdrawn and never went live). Current policies stay valid, and the incumbent is re-scored as usual.
+
 **v0.8.5 (live from round 47, 1 December 2026; not breaking)**
 
 * **Rework pegs start above the wrong hole.** They used to start 5 mm inside it, and a wrong hole smaller than the peg, or a different shape, could make it impossible to pull out. Policies may score slightly higher on rework steps: the author's privileged reference rose from about 0.157 to 0.173.
@@ -189,7 +195,7 @@ Milestones only count for an unfinished step whose prerequisites are all done, a
 
 | Milestone | Credit | What it takes |
 | --- | --- | --- |
-| lift | 0.12 | jaws closed on the part, which is at least 8 mm above where it rested and rising, for 2 steps in a row. Short of that, both fingers holding it 4 – 8 mm up for 8 steps earns up to 0.024 |
+| lift | 0.12 | jaws closed on the part, which is at least 8 mm above where it rested (the block top for a rework peg) and rising, for 2 steps in a row. Short of that, both fingers holding it 4 – 8 mm up for 8 steps earns up to 0.024 |
 | transport | up to 0.036 | after a lift, the held part is carried toward its own hole; full at 25 mm from it |
 | held insertion | up to 0.036 | after transport, the held part is upright with its centre inside the hole radius; more for deeper and more central |
 | alignment | 0.06 | after a lift, the held part is upright near its target pose (within about twice the seat tolerance) |
