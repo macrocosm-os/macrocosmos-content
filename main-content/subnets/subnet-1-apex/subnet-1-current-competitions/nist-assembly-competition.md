@@ -8,6 +8,19 @@ The NIST Assembly competition asks miners to drive a **parallel 2-finger gripper
 
 Since v0.8 ("Assembly IV"), every episode is a freshly generated blueprint of up to 20 steps of seven kinds, linked by random precedence and arriving in waves. **Every step weighs the same**, and a step only counts if its end state is still physically there after a small kick at the end of the episode. Small partial credit for real physical progress keeps a gradient. An evaluation's cost is bounded by the simulation horizon only, so the same policy and seed always score the same, however busy the machine is.
 
+**v0.9.1 "Assembly V" (live from round 62, 16 December 2026; breaking for scores)**
+
+* **Broader randomization.** Each episode now also draws:
+  * board pose: ±40 mm and ±0.32 rad, up from ±30 mm and ±0.15 rad;
+  * regenerated part geometry and overall scale (× 0.80 – 1.12);
+  * joint damping (× 0.65 – 1.75), transmission backlash and sensor latency (0 – 3 steps);
+  * procedural start layouts, clutter and task mixtures.
+* **New between-step events:** damping, backlash and sensor latency or drift can change mid-episode, alongside the existing events.
+* **Live rounds are wider still.** These are the public development ranges. Live rounds draw from wider ranges derived from the referee's private build secret, and include held-out geometry families that never appear in public draws.
+* **Horizon:** the same public per-kind budget, still capped at 920 steps.
+* **Unchanged:** the 320-float observation and 5-value action, scoring, completion checks, partial-credit caps, the end-of-episode kick and the record format.
+* **What it means for miners:** current policies still load, and the incumbent is re-scored as usual, but scores are not comparable with v0.8. On our preview, the round-54 top policies went from about 0.24 to about 0.07. Retraining on the new distribution is expected.
+
 **v0.8.7 (live from round 49, 3 December 2026; not breaking)**
 
 * **Rework lift is measured from the block top.** A rework peg's lift milestone used to count from a temporary reset height about 5 mm above the block. It now counts from the block top, where the peg actually rests.
@@ -77,7 +90,8 @@ A key never shares a peg with a twist, screw or rework. 40% of key pegs also get
 | Between-step events | after a completed step, with the per-tier chance above. Physics, most likely first: friction × 0.25 – 2.6, gain × 0.30 – 2.0, part mass × 0.40 – 3.0, actuation delay 0 – 5 steps, estimate re-bias 2.5 – 10 mm, or a shove. Adaptive: `swap_bias` (estimate residuals reshuffled), `retarget` (a key's window moves), `misseat` (a seated peg is lifted 7 – 16 mm), `reorder` (a new edge between unfinished steps), `regraph` (some such edges dropped, 1 – 3 added), `flip_twist` (a twist or screw reverses and loses its progress), `activate` (rotates the active key) |
 | Clutter blocks | 0 – 1 (low) or 2 – 3 (high); often placed near a hole approach |
 | Board layout | 8 holes per board; positions, yaw, family and size drawn per episode |
-| Board pose | ±30 mm in x and y, ±0.15 rad yaw, per episode |
+| Board pose | ±40 mm in x and y, ±0.32 rad yaw, per episode (v0.9 public range; was ±30 mm / ±0.15 rad) |
+| Damping / backlash / sensor latency (v0.9) | joint damping × 0.65 – 1.75, transmission backlash stretched × 0.7 – 2.0 (capped), sensor latency 0 – 3 steps; each can also change between steps |
 | Radial clearance | 0.18 – 0.55 mm, with a variable entry chamfer |
 | Friction / peg mass / controller gain | drawn 0.25 – 1.6 / 4 – 65 g / × 0.45 – 1.6, then stretched per episode by × 0.55 – 1.85 / × 0.55 – 2.2 / × 0.45 – 1.65, within 0.15 – 2.5 / 3 – 120 g / × 0.25 – 2.2 |
 | Actuation delay | 0 – 1 step (0 on easy), plus 0 – 3 more per episode, at most 4 |
@@ -85,6 +99,7 @@ A key never shares a peg with a twist, screw or rework. 40% of key pegs also get
 | Control / physics | 25 Hz control, 500 Hz physics (20 substeps per action). **Fixed.** |
 | Horizon | Sum of per-step budgets (insert 90, collar 70, twist 55, screw 110, stack 110, key 120, rework 160; +140 for a lying start) × the tier's time slack, + 40 per extra wave, capped at **920 steps (36.8 s)**. Nearly every live blueprint sums to more than the cap, so in practice the horizon is 920 steps. |
 
+* **From v0.9, live ranges are wider than the public ranges in this table.** They come from the referee's private build secret, and the live draw also includes held-out geometry families.
 * **The difficulty does not drift between rounds.** Strata, tier mix and ranges are fixed; only the draw inside them changes.
 * Within a round, **every submission faces the same episodes**, and the incumbent is re-scored on them.
 * **The round seed never enters the player sandbox.** Every episode is derived inside the referee from the platform seed plus private build entropy. Local runs use the same distribution but cannot reproduce a live round.
@@ -219,6 +234,8 @@ Milestones only count for an unfinished step whose prerequisites are all done, a
 | the author's assisted privileged reference (reads true state and uses simulator assists, so no policy can reach it) | about 0.15 (0.149 – 0.163 on three seeds) |
 
 These are the author's measurements on public seeds 7, 19 and 31 (64 episodes each) with the v0.8.2 scorer. v0.8.3 and v0.8.4 change only failure handling, one stack-carrier edge case and the removal of the key detent, which shifts each seed's event draws. Our preview of the released v0.8.4 images: zero and random 320-wide policies score exactly 0, repeat runs give byte-identical records, and 64 episodes take about 5 – 6 minutes. On our v0.8.5 preview, two revealed top policies from rounds 43 and 45 scored 0.146 and 0.156, zero still scores exactly 0, and real policies take about 8 minutes for 64 episodes.
+
+On our v0.9.1 preview, the two revealed round-54 top policies (about 0.24 on v0.8.7) scored 0.070 and 0.071, zero and random scored exactly 0, and 64 episodes took about 6 – 12 minutes.
 
 A perfect 1.0 needs every step done early, in order, precisely and stably, and is not reachable in practice.
 
